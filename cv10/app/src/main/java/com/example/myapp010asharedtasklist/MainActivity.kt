@@ -1,7 +1,16 @@
 package com.example.myapp010asharedtasklist
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myapp010asharedtasklist.databinding.ActivityMainBinding
 import com.google.firebase.Firebase
@@ -15,6 +24,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: TaskAdapter
 
     private val collectionName = "tasks_2026"
+    private val notificationChannelId = "tasks_channel"
+    private var previousTasks = emptyMap<String, Task>()
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,6 +35,14 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         db = Firebase.firestore
+        createNotificationChannel()
+        if (savedInstanceState == null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
 
         // Nastavení adapteru
         adapter = TaskAdapter(
@@ -41,8 +62,10 @@ class MainActivity : AppCompatActivity() {
                 binding.inputTask.text.clear()
             }
         }
+    }
 
-        // Realtime sledování Firestore
+    override fun onStart() {
+        super.onStart()
         listenForTasks()
     }
 
@@ -52,43 +75,58 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleCompleted(task: Task) {
-        // Vyhledá v databázi všechny dokumenty, které mají stejné title jako kliknutý úkol
         db.collection(collectionName)
-            .whereEqualTo("title", task.title)
-            .get()
-            .addOnSuccessListener { docs ->
-                // Pro každý nalezený dokument změní hodnotu "completed" na opačnou
-                for (doc in docs) {
-                    db.collection(collectionName)
-                        .document(doc.id)
-                        .update("completed", !task.completed)
-                }
-            }
+            .document(task.id)
+            .update("completed", !task.completed)
     }
 
     private fun deleteTask(task: Task) {
         db.collection(collectionName)
-            .whereEqualTo("title", task.title)
-            .get()
-            .addOnSuccessListener { docs ->
-                for (doc in docs) {
-                    db.collection(collectionName)
-                        .document(doc.id)
-                        .delete()
-                }
-            }
+            .document(task.id)
+            .delete()
     }
 
     private fun listenForTasks() {
         db.collection(collectionName)
             // Sleduje kolekci v reálném čase
-            .addSnapshotListener { snapshots, _ ->
-                // Převede dokumenty z Firestore na seznam objektů Task
-                val taskList = snapshots?.toObjects(Task::class.java) ?: emptyList()
-                // Aktualizuje RecyclerView novým seznamem úkolů
-
-
+            .addSnapshotListener(this) { snapshots, _ ->
+                val taskList = snapshots?.toObjects(Task::class.java)
+                    ?: return@addSnapshotListener
+                for (task in taskList) {
+                    if (task.completed && previousTasks[task.id]?.completed == false) {
+                        showCompletionNotification(task)
+                    }
+                }
+                previousTasks = taskList.associateBy { it.id }
                 adapter.submitList(taskList)
             }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(
+                    notificationChannelId,
+                    getString(R.string.task_notifications_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
+            )
+        }
+    }
+
+    private fun showCompletionNotification(task: Task) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val notification = NotificationCompat.Builder(this, notificationChannelId)
+            .setSmallIcon(android.R.drawable.stat_notify_more)
+            .setContentTitle(getString(R.string.task_completed_title))
+            .setContentText(getString(R.string.task_completed_message, task.title))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+
+        NotificationManagerCompat.from(this).notify(task.id, 1, notification)
     }
 }
