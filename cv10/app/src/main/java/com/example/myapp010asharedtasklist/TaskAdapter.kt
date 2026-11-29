@@ -30,7 +30,11 @@ class TaskAdapter(
         val task = tasks[position]
 
         // Nastaví text úkolu
-        holder.binding.textTitle.text = task.title
+        holder.binding.textTitle.text = if (task.highPriority) {
+            holder.itemView.context.getString(R.string.high_priority_task_title, task.title)
+        } else {
+            task.title
+        }
 
         // 1. Nejprve odpojíme starý listener, aby se nespustil při programové změně
         holder.binding.checkCompleted.setOnCheckedChangeListener(null)

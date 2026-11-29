@@ -58,8 +58,9 @@ class MainActivity : AppCompatActivity() {
         binding.buttonAdd.setOnClickListener {
             val title = binding.inputTask.text.toString().trim()
             if (title.isNotEmpty()) {
-                addTask(title)
+                addTask(title, binding.checkHighPriority.isChecked)
                 binding.inputTask.text.clear()
+                binding.checkHighPriority.isChecked = false
             }
         }
     }
@@ -69,8 +70,8 @@ class MainActivity : AppCompatActivity() {
         listenForTasks()
     }
 
-    private fun addTask(title: String) {
-        val task = Task(title = title, completed = false)
+    private fun addTask(title: String, highPriority: Boolean) {
+        val task = Task(title = title, highPriority = highPriority)
         db.collection(collectionName).add(task)
     }
 

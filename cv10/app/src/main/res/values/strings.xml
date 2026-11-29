@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">MyApp010aSharedTaskList</string>
+    <string name="high_priority">Vysoká priorita</string>
+    <string name="high_priority_task_title">%1$s\nVysoká priorita</string>
     <string name="task_notifications_channel">Oznámení o úkolech</string>
     <string name="task_completed_title">Úkol dokončen</string>
     <string name="task_completed_message">Úkol „%1$s“ byl označen jako hotový.</string>
