@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">MyApp011aImageToApp</string>
+    <string name="selected_image">Vybraný obrázek</string>
+    <string name="pick_image">Vybrat obrázek</string>
+    <string name="grayscale">Černobíle</string>
+    <string name="mirror">Zrcadlit</string>
+    <string name="image_load_error">Obrázek se nepodařilo načíst.</string>
+</resources>
