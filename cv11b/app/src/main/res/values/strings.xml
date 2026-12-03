@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">MyApp012aRandomApp</string>
+    <string name="game_prompt">Uhádni číslo od 1 do %1$d</string>
+    <string name="guess_hint">Tvůj tip</string>
+    <string name="check_guess">Zkontrolovat tip</string>
+    <string name="invalid_guess">Zadej celé číslo od 1 do %1$d.</string>
+    <string name="difficulty_label">Obtížnost</string>
+    <string name="difficulty_10">1–10</string>
+    <string name="difficulty_50">1–50</string>
+    <string name="difficulty_100">1–100</string>
+    <string name="attempt_count">Počet pokusů: %1$d</string>
+    <string name="new_game">Nová hra</string>
+    <string name="correct_guess">Správně! Počet pokusů: %1$d</string>
+    <string name="guess_higher">Vedle! Zkus větší číslo.</string>
+    <string name="guess_lower">Vedle! Zkus menší číslo.</string>
+</resources>
