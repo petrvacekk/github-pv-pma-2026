@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Rychlé akce</string>
+    <string name="open_web">Otevřít web (s potvrzením)</string>
+    <string name="dial_number">Vytočit číslo (výběr ze seznamu)</string>
+    <string name="message_hint">Napiš zprávu ke sdílení…</string>
+    <string name="share_text">Sdílet text</string>
+    <string name="open_map">Otevřít Prahu na mapě</string>
+    <string name="compose_email">Napsat e-mail</string>
+
+    <string name="open_browser_title">Otevřít prohlížeč?</string>
+    <string name="confirm_leave_app">Opravdu chcete opustit aplikaci?</string>
+    <string name="yes">Ano</string>
+    <string name="cancel">Zrušit</string>
+    <string name="choose_contact">Komu chceš zavolat?</string>
+    <string name="close">Zavřít</string>
+    <string name="empty_message_title">Prázdná zpráva</string>
+    <string name="empty_message">Nejdřív napiš nějaký text, který chceš sdílet.</string>
+    <string name="share_chooser_title">Sdílet zprávu přes:</string>
+    <string name="email_subject">Zpráva z mé Android aplikace</string>
+    <string name="no_app_available">V zařízení není aplikace, která může tuto akci otevřít.</string>
+
+    <string-array name="contact_names">
+        <item>Tísňová linka (112)</item>
+        <item>Informace (1188)</item>
+        <item>Testovací číslo</item>
+    </string-array>
+    <string-array name="contact_numbers" translatable="false">
+        <item>112</item>
+        <item>1188</item>
+        <item>+420123456789</item>
+    </string-array>
+</resources>
